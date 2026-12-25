@@ -104,12 +104,12 @@ public class HookInit implements IXposedHookLoadPackage {
             XposedBridge.log(t);
         }
 
-        // 4. 灭屏闹钟智能防护（全天常亮模式下绝不黑屏）
+        // 4. 精准拦截全景息屏节能灭屏出口（不拦截上游 setHideAlarm，避免连坐息屏指纹图标 5 秒隐藏与倒扣熄屏）
         try {
             XposedHelpers.findAndHookMethod(
-                "com.oplus.systemui.aod.aodclock.off.AodUpdateManager",
+                "com.oplus.systemui.aod.controller.PanoramicAodController",
                 classLoader,
-                "setHideAlarm",
+                "onEnergySavingNotifyHide",
                 transitionHook
             );
         } catch (Throwable t) {

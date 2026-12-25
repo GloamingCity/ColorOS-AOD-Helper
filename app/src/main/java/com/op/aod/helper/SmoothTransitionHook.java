@@ -24,8 +24,8 @@ public class SmoothTransitionHook extends XC_MethodHook {
             if (param.args != null && param.args.length > 0) {
                 param.args[0] = Boolean.TRUE;
             }
-        } else if ("setHideAlarm".equals(methodName)) {
-            // 终极灭屏闹钟拦截：全景息屏且用户配置为全天常亮时，绝不设置 5 秒灭屏闹钟
+        } else if ("onEnergySavingNotifyHide".equals(methodName)) {
+            // 精准拦截全景息屏节能灭屏出口：全景息屏且未开启节能显示时，阻止发送灭屏消息（放行上游 setHideAlarm，保留指纹图标 5 秒隐藏及倒扣熄屏）
             try {
                 Class<?> aodDataClass = XposedHelpers.findClass("com.oplus.systemui.aod.aodclock.constant.AodData", mClassLoader);
                 Object sAodData = XposedHelpers.getStaticObjectField(aodDataClass, "sAodData");
@@ -79,7 +79,7 @@ public class SmoothTransitionHook extends XC_MethodHook {
         }
 
         // 仅在 initSmoothTransitionState 或 setPanoramicSupportedByRemote 执行后补齐状态并同步，
-        // 避免 setPanoramicSupportAllDayForApplication 自递归爆栈及 setHideAlarm 无效反射损耗。
+        // 避免 setPanoramicSupportAllDayForApplication 自递归爆栈及无效反射损耗。
         if (!"initSmoothTransitionState".equals(methodName)
                 && !"setPanoramicSupportedByRemote".equals(methodName)) {
             return;
